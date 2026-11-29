@@ -8,8 +8,11 @@ signal save_game(filename: String)
 signal load_game(filename: String)
 signal toggled(is_open: bool)
 
+const SETTINGS_PATH := "user://settings.cfg"
+
 var settings_open := false
 var og_pos := Vector2(888, 0)
+var _loading_settings := false
 
 @export var env: WorldEnvironment
 @export var sun: DirectionalLight3D
@@ -42,12 +45,12 @@ func _ready() -> void:
 
 	settings_panel.hide()
 	settings_button.pressed.connect(_on_settings_pressed)
-	fullscreen.toggled.connect(_fullscreen_toggled)
-	shadows.toggled.connect(_shadows_toggled)
-	ssao.toggled.connect(_ssao_toggled)
-	glow.toggled.connect(_glow_toggled)
-	depth.toggled.connect(_depth_toggled)
-	background.item_selected.connect(_background_changed)
+	fullscreen.toggled.connect(_on_setting_changed)
+	shadows.toggled.connect(_on_setting_changed)
+	ssao.toggled.connect(_on_setting_changed)
+	glow.toggled.connect(_on_setting_changed)
+	depth.toggled.connect(_on_setting_changed)
+	background.item_selected.connect(_on_setting_changed)
 
 	setup_grid.piece_changed.connect(piece_changed.emit)
 	setup_grid.cleared.connect(reset_layout.emit)
@@ -59,6 +62,7 @@ func _ready() -> void:
 	load_button.get_popup().index_pressed.connect(_on_load_selected)
 	
 	load_button.disabled = Board.list_saves().is_empty()
+	_load_settings()
 
 
 func load_layout(layout: Dictionary) -> void:
@@ -77,7 +81,25 @@ func _game_name_text_changed(text: String) -> void:
 	save_button.disabled = text.is_empty()
 
 
-func _background_changed(index: int) -> void:
+func _on_setting_changed(_value: Variant) -> void:
+	if _loading_settings:
+		return
+	_apply_settings()
+	_save_settings()
+
+
+func _apply_settings() -> void:
+	DisplayServer.window_set_mode(
+		DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen.button_pressed else DisplayServer.WINDOW_MODE_WINDOWED
+	)
+	sun.shadow_enabled = shadows.button_pressed
+	env.environment.ssao_enabled = ssao.button_pressed
+	env.environment.glow_enabled = glow.button_pressed
+	env.camera_attributes.dof_blur_far_enabled = depth.button_pressed
+	_apply_background(background.selected)
+
+
+func _apply_background(index: int) -> void:
 	if not background_list[index]:
 		env.environment.background_mode = Environment.BG_CLEAR_COLOR
 		return
@@ -85,26 +107,29 @@ func _background_changed(index: int) -> void:
 	env.environment.sky = background_list[index]
 
 
-func _depth_toggled(on: bool) -> void:
-	env.camera_attributes.dof_blur_far_enabled = on
+func _load_settings() -> void:
+	_loading_settings = true
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) == OK:
+		fullscreen.button_pressed = config.get_value("video", "fullscreen", false)
+		shadows.button_pressed = config.get_value("video", "shadows", true)
+		ssao.button_pressed = config.get_value("video", "ssao", true)
+		glow.button_pressed = config.get_value("video", "glow", true)
+		depth.button_pressed = config.get_value("video", "depth", true)
+		background.selected = config.get_value("video", "background", 0)
+	_loading_settings = false
+	_apply_settings()
 
 
-func _glow_toggled(on: bool) -> void:
-	env.environment.glow_enabled = on
-
-
-func _ssao_toggled(on: bool) -> void:
-	env.environment.ssao_enabled = on
-
-
-func _shadows_toggled(on: bool) -> void:
-	sun.shadow_enabled = on
-
-
-func _fullscreen_toggled(on: bool) -> void:
-	DisplayServer.window_set_mode(
-		DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED
-	)
+func _save_settings() -> void:
+	var config := ConfigFile.new()
+	config.set_value("video", "fullscreen", fullscreen.button_pressed)
+	config.set_value("video", "shadows", shadows.button_pressed)
+	config.set_value("video", "ssao", ssao.button_pressed)
+	config.set_value("video", "glow", glow.button_pressed)
+	config.set_value("video", "depth", depth.button_pressed)
+	config.set_value("video", "background", background.selected)
+	config.save(SETTINGS_PATH)
 
 
 func _save_game_pressed() -> void:
