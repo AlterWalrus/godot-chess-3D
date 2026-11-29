@@ -130,3 +130,12 @@ func set_piece(coords: Vector2i, piece: int, is_white: bool) -> void:
 	if piece == 0:
 		return
 	spawn_piece(coords, piece, is_white)
+
+
+func count_pieces(is_white: bool) -> int:
+	var count := 0
+	for row in squares:
+		for square in row:
+			if square.piece and square.piece.is_white == is_white:
+				count += 1
+	return count

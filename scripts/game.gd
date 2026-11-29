@@ -10,6 +10,7 @@ signal piece_moved(from: Vector2i, to: Vector2i, piece: int, is_white: bool)
 var is_white_turn := true
 var selected_piece: Piece
 var prev_square: Square
+var game_over := false
 
 
 func on_square_selected(square: Square, piece: Piece) -> void:
@@ -34,7 +35,21 @@ func on_square_selected(square: Square, piece: Piece) -> void:
 
 
 func on_king_died(is_white: bool) -> void:
-	var text := "BLACK PIECES WIN" if is_white else "WHITE PIECES WIN"
+	_end_game(not is_white)
+
+
+func _check_elimination() -> void:
+	if board.count_pieces(true) == 0:
+		_end_game(false)
+	elif board.count_pieces(false) == 0:
+		_end_game(true)
+
+
+func _end_game(winner_is_white: bool) -> void:
+	if game_over:
+		return
+	game_over = true
+	var text := "WHITE PIECES WIN" if winner_is_white else "BLACK PIECES WIN"
 	var label: Label = end_screen.get_node("Label")
 	label.text = text
 	end_screen.show()
@@ -42,6 +57,15 @@ func on_king_died(is_white: bool) -> void:
 	var tween := create_tween().set_trans(Tween.TRANS_CIRC).set_parallel()
 	tween.tween_property(end_screen, "position:x", 0.0, 0.5).from(-end_screen.size.x)
 	tween.tween_property(label, "position:x", label_pos, 0.7).from(-end_screen.size.x)
+
+
+func reset() -> void:
+	game_over = false
+	is_white_turn = true
+	selected_piece = null
+	prev_square = null
+	end_screen.hide()
+	turn_indicator.modulate = Color.WHITE
 
 
 func _select_piece(square: Square, piece: Piece) -> void:
@@ -73,6 +97,7 @@ func _move_piece(square: Square) -> void:
 	selected_piece = null
 	_end_turn()
 	piece_moved.emit(prev_square.coords, square.coords, moved.class_index, moved.is_white)
+	_check_elimination()
 
 
 func _end_turn() -> void:
