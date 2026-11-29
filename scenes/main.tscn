@@ -80,11 +80,12 @@ CheckButton/font_sizes/font_size = 12
 [node name="Main" type="Node"]
 script = ExtResource("1_ig7tw")
 
-[node name="Game" type="Node" parent="." node_paths=PackedStringArray("board", "turn_indicator", "end_screen")]
+[node name="Game" type="Node" parent="." node_paths=PackedStringArray("board", "turn_indicator", "end_screen", "gameover_reset")]
 script = ExtResource("2_game")
 board = NodePath("../Board")
 turn_indicator = NodePath("../CanvasLayer/CurrentTurn")
 end_screen = NodePath("../CanvasLayer/EndScreen")
+gameover_reset = NodePath("../CanvasLayer/EndScreen/Reset")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1bvp3")
@@ -146,7 +147,6 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_o6xl0")
 
 [node name="EndScreen" type="Control" parent="CanvasLayer"]
-visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -161,6 +161,8 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
+offset_top = -64.0
+offset_bottom = 99.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.627451)
@@ -179,7 +181,24 @@ offset_bottom = 33.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 48
-text = "??? GANA"
+text = "--"
+horizontal_alignment = 1
+
+[node name="Reset" type="Button" parent="CanvasLayer/EndScreen"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -300.0
+offset_right = 64.0
+offset_bottom = -269.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Reset"
 
 [node name="Settings" type="Control" parent="CanvasLayer" node_paths=PackedStringArray("env", "sun", "settings_button", "settings_panel", "settings_vbox", "fullscreen", "shadows", "ssao", "glow", "depth", "background", "setup_grid", "restore_button", "game_name", "save_button", "load_button", "save_notification")]
 layout_mode = 3

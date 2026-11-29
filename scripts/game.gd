@@ -2,15 +2,21 @@ class_name Game
 extends Node
 
 signal piece_moved(from: Vector2i, to: Vector2i, piece: int, is_white: bool)
+signal restart_requested
 
 @export var board: Board
 @export var turn_indicator: Control
 @export var end_screen: Control
+@export var gameover_reset: Button
 
 var is_white_turn := true
 var selected_piece: Piece
 var prev_square: Square
 var game_over := false
+
+
+func _ready() -> void:
+	gameover_reset.pressed.connect(_on_reset_pressed)
 
 
 func on_square_selected(square: Square, piece: Piece) -> void:
@@ -66,6 +72,19 @@ func reset() -> void:
 	prev_square = null
 	end_screen.hide()
 	turn_indicator.modulate = Color.WHITE
+
+
+func _on_reset_pressed() -> void:
+	var label: Label = end_screen.get_node("Label")
+	var label_pos: float = label.position.x
+	var tween := create_tween().set_trans(Tween.TRANS_CIRC).set_parallel()
+	tween.tween_property(end_screen, "position:x", end_screen.size.x, 0.5)
+	tween.tween_property(label, "position:x", label_pos + end_screen.size.x, 0.7)
+	await tween.finished
+	end_screen.position.x = 0.0
+	label.position.x = label_pos
+	end_screen.hide()
+	restart_requested.emit()
 
 
 func _select_piece(square: Square, piece: Piece) -> void:

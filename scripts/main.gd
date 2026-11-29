@@ -10,6 +10,7 @@ func _ready() -> void:
 	board.square_selected.connect(game.on_square_selected)
 	board.king_died.connect(game.on_king_died)
 	game.piece_moved.connect(_on_piece_moved)
+	game.restart_requested.connect(_restore_default)
 	settings.piece_changed.connect(board.set_piece)
 	settings.reset_layout.connect(_on_reset_layout)
 	settings.restore_default.connect(_restore_default)
