@@ -10,7 +10,7 @@ func _ready() -> void:
 	board.square_selected.connect(game.on_square_selected)
 	board.king_died.connect(game.on_king_died)
 	game.piece_moved.connect(_on_piece_moved)
-	game.restart_requested.connect(_restore_default)
+	game.restart_requested.connect(_on_restart)
 	settings.piece_changed.connect(board.set_piece)
 	settings.reset_layout.connect(_on_reset_layout)
 	settings.restore_default.connect(_restore_default)
@@ -20,10 +20,20 @@ func _ready() -> void:
 	_restore_default()
 
 
-func _restore_default() -> void:
+func _load_default() -> void:
 	var layout: Dictionary = board.load_layout(Board.DEFAULT_LAYOUT_PATH)
 	if not layout.is_empty():
 		settings.load_layout(layout)
+
+
+func _restore_default() -> void:
+	_load_default()
+	game.reset()
+	game.hide_end_screen()
+
+
+func _on_restart() -> void:
+	_load_default()
 	game.reset()
 
 
@@ -32,11 +42,13 @@ func _on_load_game(filename: String) -> void:
 	if not layout.is_empty():
 		settings.load_layout(layout)
 	game.reset()
+	game.hide_end_screen()
 
 
 func _on_reset_layout() -> void:
 	board.clear()
 	game.reset()
+	game.hide_end_screen()
 
 
 func _on_piece_moved(from: Vector2i, to: Vector2i, piece: int, is_white: bool) -> void:

@@ -43,6 +43,14 @@ func die():
 	queue_free()
 
 
+func spawn_animation(delay: float = 0.0) -> void:
+	scale = Vector3.ONE * 0.01
+	var tween := create_tween()
+	if delay > 0.0:
+		tween.tween_interval(delay)
+	tween.tween_property(self, "scale", Vector3.ONE, 0.2)
+
+
 @warning_ignore("unused_parameter")
 func move(from: Vector2i, to: Vector2i, board_matrix: Array) -> bool:
 	return true

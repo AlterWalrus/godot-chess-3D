@@ -42,9 +42,16 @@ func square_at(coords: Vector2i) -> Square:
 
 func setup_layout(layout: Dictionary) -> void:
 	clear()
-	for coords in layout.keys():
-		var entry: Dictionary = layout[coords]
-		spawn_piece(coords, entry.piece, entry.is_white)
+	var index := 0
+	for y in BOARD_SIZE:
+		for x in BOARD_SIZE:
+			var coords := Vector2i(x, y)
+			if not layout.has(coords):
+				continue
+			var entry: Dictionary = layout[coords]
+			var piece: Piece = spawn_piece(coords, entry.piece, entry.is_white)
+			piece.spawn_animation(index * 0.02)
+			index += 1
 
 
 func clear() -> void:
@@ -110,7 +117,7 @@ func set_locked(locked: bool) -> void:
 			square.locked = locked
 
 
-func spawn_piece(coords: Vector2i, class_index: int, is_white: bool) -> void:
+func spawn_piece(coords: Vector2i, class_index: int, is_white: bool) -> Piece:
 	var square: Square = square_at(coords)
 	var piece: Piece = piece_classes[class_index].new()
 	piece.class_index = class_index
@@ -120,6 +127,7 @@ func spawn_piece(coords: Vector2i, class_index: int, is_white: bool) -> void:
 	if piece is King:
 		piece.died.connect(king_died.emit)
 	add_child(piece)
+	return piece
 
 
 func set_piece(coords: Vector2i, piece: int, is_white: bool) -> void:

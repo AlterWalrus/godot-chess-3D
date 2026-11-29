@@ -2,7 +2,7 @@ class_name Queen
 extends Piece
 
 func _init() -> void:
-	mesh = load("res://models/king.obj")
+	mesh = load("res://models/queen.obj")
 
 
 func move(from: Vector2i, to: Vector2i, board_matrix: Array) -> bool:

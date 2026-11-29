@@ -4,7 +4,7 @@ extends Piece
 signal died
 
 func _init() -> void:
-	mesh = load("res://models/queen.obj")
+	mesh = load("res://models/king.obj")
 
 func move(from: Vector2i, to: Vector2i, _board_matrix: Array) -> bool:
 	var dx = abs(to.x - from.x)

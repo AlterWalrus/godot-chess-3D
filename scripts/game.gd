@@ -70,11 +70,15 @@ func reset() -> void:
 	is_white_turn = true
 	selected_piece = null
 	prev_square = null
-	end_screen.hide()
 	turn_indicator.modulate = Color.WHITE
 
 
+func hide_end_screen() -> void:
+	end_screen.hide()
+
+
 func _on_reset_pressed() -> void:
+	restart_requested.emit()
 	var label: Label = end_screen.get_node("Label")
 	var label_pos: float = label.position.x
 	var tween := create_tween().set_trans(Tween.TRANS_CIRC).set_parallel()
@@ -84,7 +88,6 @@ func _on_reset_pressed() -> void:
 	end_screen.position.x = 0.0
 	label.position.x = label_pos
 	end_screen.hide()
-	restart_requested.emit()
 
 
 func _select_piece(square: Square, piece: Piece) -> void:
